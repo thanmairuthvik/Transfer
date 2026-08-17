@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Test Case → Script Generator</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f4f6f8;height:100vh;overflow:hidden;color:#1f2937}
+.header{height:64px;background:#111827;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 24px}.header h1{font-size:20px;margin:0}.header-status{font-size:13px;color:#d1d5db}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#22c55e;margin-right:7px}
+.main{height:calc(100vh - 64px);padding:16px;display:grid;grid-template-columns:2fr 1fr;grid-template-rows:3fr 1.2fr;gap:16px}.panel{background:#fff;border:1px solid #dfe3e8;border-radius:10px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 2px 6px #0000000a}.panel-header{height:48px;min-height:48px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;border-bottom:1px solid #e5e7eb;background:#fafafa}.panel-title{font-size:14px;font-weight:600}.label{font-size:11px;color:#6b7280;text-transform:uppercase}
+.test-case{grid-column:1;grid-row:1}.test-body{flex:1;padding:14px}.test-body textarea{width:100%;height:100%;resize:none;border:1px solid #d1d5db;border-radius:7px;padding:14px;line-height:1.6;font:13px Consolas,monospace;outline:none}
+.right-top{grid-column:2;grid-row:1;display:grid;grid-template-rows:1fr 1fr;gap:12px;min-height:0}.upload-body{padding:14px;display:flex;flex-direction:column;gap:10px;height:100%}.drop{border:2px dashed #cbd5e1;border-radius:8px;flex:1;display:flex;align-items:center;justify-content:center;flex-direction:column;cursor:pointer;gap:7px;background:#fafbfc}.drop:hover{border-color:#2563eb}.drop-icon{font-size:25px}.drop-text{font-size:13px;font-weight:500}.sub{font-size:11px;color:#6b7280}#fileInput{display:none}.file-list{max-height:48px;overflow:auto;font-size:11px}.file-item{padding:4px 7px;background:#f3f4f6;border-radius:4px;margin-bottom:3px}
+button{border:0;border-radius:6px;padding:10px 15px;font-size:13px;font-weight:600;cursor:pointer}.primary{background:#2563eb;color:#fff}.success{background:#16a34a;color:#fff}.full{width:100%}
+.status-body{flex:1;padding:10px;overflow:auto;background:#0f172a;font:11px Consolas,monospace}.log{margin-bottom:7px;line-height:1.4}.info{color:#93c5fd}.ok{color:#86efac}.warn{color:#fde68a}.err{color:#fca5a5}.time{color:#64748b}
+.script-panel{grid-column:1;grid-row:2}.script-body{flex:1;padding:10px}.script-editor{width:100%;height:100%;resize:none;border:0;border-radius:6px;padding:10px;background:#0f172a;color:#e2e8f0;font:11px Consolas,monospace}.actions-panel{grid-column:2;grid-row:2}.actions-body{padding:14px;display:flex;flex-direction:column;gap:10px;height:100%}.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}.validation{flex:1;border:1px solid #e5e7eb;border-radius:7px;background:#f9fafb;padding:10px;font-size:11px;overflow:auto}.validation.success{border-color:#86efac;background:#f0fdf4;color:#166534}.validation.error{border-color:#fca5a5;background:#fef2f2;color:#991b1b}.validation.pending{border-color:#fde68a;background:#fffbeb;color:#92400e}
+@media(max-width:900px){body{overflow:auto}.main{height:auto;grid-template-columns:1fr;grid-template-rows:auto}.test-case,.right-top,.script-panel,.actions-panel{grid-column:1;grid-row:auto}.test-case{min-height:400px}.right-top{grid-template-rows:300px 250px}.script-panel{min-height:250px}.actions-panel{min-height:220px}}
+</style></head>
+<body>
+<header class="header"><h1>Test Case → Script Generator</h1><div class="header-status"><span class="dot"></span>FastAPI Connected</div></header>
+<main class="main">
+<section class="panel test-case"><div class="panel-header"><span class="panel-title">Test Case</span><span class="label">Input</span></div><div class="test-body"><textarea id="testCaseInput">Test Case ID: TC_LOGIN_001
+
+Title:
+Verify successful login
+
+Steps:
+1. Open login page
+2. Enter username
+3. Enter password
+4. Click Login
+
+Expected Result:
+User should be redirected to dashboard.</textarea></div></section>
+<div class="right-top">
+<section class="panel"><div class="panel-header"><span class="panel-title">Upload Files</span><span class="label">Data Source</span></div><div class="upload-body">
+<label class="drop" for="fileInput"><div class="drop-icon">📁</div><div class="drop-text">Click to upload files</div><div class="sub">PDF, DOCX, TXT, JSON, CSV, XLSX</div></label>
+<input type="file" id="fileInput" multiple><div id="fileList" class="file-list">No files selected</div><button class="primary full" onclick="ingestFiles()">Load / Ingest</button>
+</div></section>
+<section class="panel"><div class="panel-header"><span class="panel-title">Live Status</span><span class="label">Real-Time</span></div><div id="liveStatus" class="status-body"><div class="log info"><span class="time">[System]</span> Waiting for input...</div></div></section>
+</div>
+<section class="panel script-panel"><div class="panel-header"><span class="panel-title">Generated Script</span><span class="label">Output</span></div><div class="script-body"><textarea id="scriptOutput" class="script-editor" placeholder="// Generated script will appear here..."></textarea></div></section>
+<section class="panel actions-panel"><div class="panel-header"><span class="panel-title">Script Actions</span><span class="label">Processing</span></div><div class="actions-body"><div class="actions"><button class="primary" onclick="generateScript()">Generate Script</button><button class="success" onclick="validateScript()">Validate</button></div><div id="validationStatus" class="validation">Validation status will appear here...</div></div></section>
+</main>
+<script>
+const API="http://127.0.0.1:8000";const fileInput=document.getElementById("fileInput"),fileList=document.getElementById("fileList");
+fileInput.addEventListener("change",()=>{fileList.innerHTML="";if(!fileInput.files.length){fileList.textContent="No files selected";return}[...fileInput.files].forEach(f=>{const d=document.createElement("div");d.className="file-item";d.textContent=`${f.name} (${(f.size/1024).toFixed(1)} KB)`;fileList.appendChild(d)})});
+function addLog(message,type="info"){const box=document.getElementById("liveStatus"),d=document.createElement("div");d.className=`log ${type}`;d.innerHTML=`<span class="time">[${new Date().toLocaleTimeString()}]</span> ${message}`;box.appendChild(d);box.scrollTop=box.scrollHeight}
+async function ingestFiles(){if(!fileInput.files.length){addLog("No files selected for ingestion.","warn");return}const form=new FormData();[...fileInput.files].forEach(f=>form.append("files",f));addLog("Uploading files to FastAPI...");try{const res=await fetch(`${API}/ingest`,{method:"POST",body:form}),data=await res.json();if(!res.ok)throw Error(data.detail||"Ingestion failed");data.messages.forEach((m,i)=>setTimeout(()=>addLog(m,i===data.messages.length-1?"ok":"info"),i*900))}catch(e){addLog(`Ingestion error: ${e.message}`,"err")}}
+async function generateScript(){const testCase=document.getElementById("testCaseInput").value.trim();if(!testCase){addLog("Test case is empty.","warn");return}addLog("Sending test case to FastAPI...");document.getElementById("scriptOutput").value="";try{const res=await fetch(`${API}/generate-script`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({test_case:testCase})}),data=await res.json();if(!res.ok)throw Error(data.detail||"Generation failed");data.messages.forEach((m,i)=>setTimeout(()=>addLog(m),i*900));setTimeout(()=>{document.getElementById("scriptOutput").value=data.script;addLog("Script received from FastAPI.","ok")},data.messages.length*900)}catch(e){addLog(`Generation error: ${e.message}`,"err")}}
+async function validateScript(){const script=document.getElementById("scriptOutput").value.trim(),status=document.getElementById("validationStatus");if(!script){status.className="validation error";status.textContent="❌ No script available.";return}status.className="validation pending";status.textContent="⏳ Validating with FastAPI...";addLog("Validation request sent...");try{const res=await fetch(`${API}/validate`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({script})}),data=await res.json();if(!res.ok)throw Error(data.detail||"Validation failed");data.messages.forEach((m,i)=>setTimeout(()=>addLog(m,i===data.messages.length-1?"ok":"info"),i*900));setTimeout(()=>{status.className=data.valid?"validation success":"validation error";status.textContent=data.valid?"✅ Script validation successful.":"❌ Script validation failed."},data.messages.length*900)}catch(e){status.className="validation error";status.textContent=`❌ ${e.message}`;addLog(`Validation error: ${e.message}`,"err")}}
+</script></body></html>
